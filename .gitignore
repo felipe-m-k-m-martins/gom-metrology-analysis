@@ -18,3 +18,7 @@ Backup of *
 *.tmp
 *.bak
 *.log
+
+# Python
+__pycache__/
+.pytest_cache/
