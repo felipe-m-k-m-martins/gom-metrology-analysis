@@ -16,3 +16,4 @@ jobs:
       - run: python -m pytest -q
       - run: python tools/gom_tolerance_table.py report/inspection-report.pdf
       - run: python tools/plot_position_by_datum.py results/tolerance-table.csv
+      - run: python tools/match_element_names.py report/inspection-report.pdf
