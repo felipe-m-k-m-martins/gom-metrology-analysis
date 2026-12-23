@@ -49,6 +49,7 @@ images/                           pages of the report
 tools/gom_tolerance_table.py      script that reads the tolerance table of the report
 tools/plot_position_by_datum.py   script that compares the position checks across datum systems
 tools/match_element_names.py      script that gives each cylinder of the table its GOM Inspect name
+tools/tolerance_sensitivity.py    script that finds the smallest tolerance each group of checks would meet
 results/tolerance-table.csv       table written by the first script
 results/element-names.csv         table written by the third script
 tests/                            tests for the scripts
@@ -158,6 +159,49 @@ cylinder 8 (nominal Ø6.40 mm)   Cylinder 1
 ```
 
 Every table cylinder has exactly one matching element, so the names are unambiguous. The table lists the cylinders in the reverse order of their names: the studs are Cylinder 3 to 8, and the bottom tubes are Cylinder 1 and 2, the same two cylinders that define the third datum system. The script exits with an error if a table cylinder matches no element or more than one, or if the labels and the table disagree. The tests for this script are in `tests/test_match_element_names.py` and run with the others.
+
+## Smallest tolerance that accepts each group
+
+Added in December 2026, after the original project. This is a calculation on the published values only: the script reads `results/tolerance-table.csv`, no part was measured again, and the tolerances and verdicts of the report stay as they are.
+
+`tools/tolerance_sensitivity.py` answers a what-if question: how wide would each tolerance have to be for every check to pass? It groups the checks by property, with position split by datum system and two-point size split by nominal diameter, and also counts how many checks would pass at other tolerance values (`-t` sets the values to try).
+
+```
+python tools/tolerance_sensitivity.py results/tolerance-table.csv
+```
+
+Output for this report:
+
+```
+smallest tolerance that accepts every check (mm)
+
+group                                      checks   in use  smallest
+position, Plane 1, Plane 2, Plane 3             8     0.10      0.23
+two-point size, Ø6.40                           2    ±0.10     ±0.17
+position, Plane 8, Cylinder 1, Cylinder 2       8     0.10      0.16
+position, Plane 1, Plane 6, Plane 7             8     0.10      0.14
+two-point size, Ø4.80                           6    ±0.10     ±0.12
+cylindricity                                    8     0.10      0.04
+surface profile                                 3     0.10      0.04
+flatness                                       11     0.10      0.03
+perpendicularity                                8     0.10      0.01
+
+checks that pass at each tolerance (mm)
+
+group                                           0.05     0.10     0.15     0.20     0.25
+position, Plane 1, Plane 2, Plane 3              0/8      1/8      6/8      6/8      8/8
+two-point size, Ø6.40                            0/2      0/2      0/2      2/2      2/2
+position, Plane 8, Cylinder 1, Cylinder 2        2/8      3/8      7/8      8/8      8/8
+position, Plane 1, Plane 6, Plane 7              5/8      6/8      8/8      8/8      8/8
+two-point size, Ø4.80                            0/6      0/6      6/6      6/6      6/6
+cylindricity                                     8/8      8/8      8/8      8/8      8/8
+surface profile                                  3/3      3/3      3/3      3/3      3/3
+flatness                                       11/11    11/11    11/11    11/11    11/11
+perpendicularity                                 8/8      8/8      8/8      8/8      8/8
+all checks                                     37/62    40/62    57/62    60/62    62/62
+```
+
+With ± the value is the half width of a symmetric band around the nominal size. The report prints values rounded to 0.01 mm, so the smallest tolerances have the same resolution. In the 0.10 column the counts are the ones of the report. The tests for this script are in `tests/test_tolerance_sensitivity.py` and run with the others.
 
 ## Attribution and usage
 
